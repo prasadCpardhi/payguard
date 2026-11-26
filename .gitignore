@@ -7,3 +7,5 @@ target/
 *.p12
 *.jks
 newman/
+# TLS certificates and private keys: generated per machine with mkcert, never committed
+infra/nginx/certs/
