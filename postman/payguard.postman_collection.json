@@ -1,0 +1,227 @@
+{
+  "info": {
+    "name": "PayGuard",
+    "description": "PayGuard API and failure-scenario checks. Run with Newman in CI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Setup",
+      "item": [
+        {
+          "name": "Health checks",
+          "item": [
+            {
+              "name": "Nginx health",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('reports UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{edgeUrl}}/nginx-health"
+              }
+            },
+            {
+              "name": "Nginx returns problem JSON for API (until Phase 1)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 503', () => pm.response.to.have.status(503));",
+                      "pm.test('has errorCode', () => pm.expect(pm.response.json().errorCode).to.eql('NOT_READY'));",
+                      "pm.test('has X-Request-Id', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9]{32}$/));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{edgeUrl}}/api/v1/anything"
+              }
+            },
+            {
+              "name": "gateway health",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('reports UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "http://localhost:8080/actuator/health"
+              }
+            },
+            {
+              "name": "auth-service health",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('reports UP', () => pm.expect(pm.response.json().status).to.eql('UP'));",
+                      "pm.test('returns a correlation ID', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.exist);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "http://localhost:8081/actuator/health"
+              }
+            },
+            {
+              "name": "account-service health",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('reports UP', () => pm.expect(pm.response.json().status).to.eql('UP'));",
+                      "pm.test('returns a correlation ID', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.exist);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "http://localhost:8082/actuator/health"
+              }
+            },
+            {
+              "name": "wallet-service health",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('reports UP', () => pm.expect(pm.response.json().status).to.eql('UP'));",
+                      "pm.test('returns a correlation ID', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.exist);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "http://localhost:8083/actuator/health"
+              }
+            },
+            {
+              "name": "payment-service health",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('reports UP', () => pm.expect(pm.response.json().status).to.eql('UP'));",
+                      "pm.test('returns a correlation ID', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.exist);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "http://localhost:8084/actuator/health"
+              }
+            },
+            {
+              "name": "fraud-service health",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('reports UP', () => pm.expect(pm.response.json().status).to.eql('UP'));",
+                      "pm.test('returns a correlation ID', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.exist);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "http://localhost:8085/actuator/health"
+              }
+            },
+            {
+              "name": "notification-service health",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('reports UP', () => pm.expect(pm.response.json().status).to.eql('UP'));",
+                      "pm.test('returns a correlation ID', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.exist);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "http://localhost:8086/actuator/health"
+              }
+            },
+            {
+              "name": "bank-simulator health",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('reports UP', () => pm.expect(pm.response.json().status).to.eql('UP'));",
+                      "pm.test('returns a correlation ID', () => pm.expect(pm.response.headers.get('X-Correlation-Id')).to.exist);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "http://localhost:8090/actuator/health"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

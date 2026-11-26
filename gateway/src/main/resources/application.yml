@@ -1,0 +1,33 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: gateway
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
+  # Routes, JWT validation and Redis rate limiting are added in Phase 1.
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+
+---
+# Inside Docker: structured JSON logs
+spring:
+  config:
+    activate:
+      on-profile: docker
+logging:
+  structured:
+    format:
+      console: ecs

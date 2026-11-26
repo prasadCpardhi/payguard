@@ -1,0 +1,13 @@
+{
+  "realm": "payguard",
+  "enabled": true,
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      { "name": "USER", "description": "Wallet owner" },
+      { "name": "SUPPORT", "description": "Support agent" },
+      { "name": "ADMIN", "description": "Platform administrator" }
+    ]
+  }
+}

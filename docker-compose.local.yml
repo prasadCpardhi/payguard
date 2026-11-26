@@ -1,0 +1,28 @@
+# Local development only: publishes infrastructure ports on 127.0.0.1 so services
+# running in IntelliJ can reach them, and adds Kafka UI.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+services:
+  sqlserver:
+    ports:
+      - "127.0.0.1:14333:1433"
+  valkey:
+    ports:
+      - "127.0.0.1:6379:6379"
+  kafka:
+    ports:
+      - "127.0.0.1:9092:9092"
+  keycloak:
+    # Temporary until Phase 3 (auth-service). Remove after that.
+    ports:
+      - "127.0.0.1:8180:8080"
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    environment:
+      KAFKA_CLUSTERS_0_NAME: payguard-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8089:8080"
+    networks: [internal]
