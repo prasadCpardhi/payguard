@@ -19,6 +19,27 @@ services:
       timeout: 3s
       retries: 5
     restart: unless-stopped
+    
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/service.Dockerfile
+      args:
+        MODULE: gateway
+    image: payguard/gateway:local
+    deploy:
+      replicas: 2                       # two copies for high availability
+    environment:
+      SPRING_PROFILES_ACTIVE: docker    # JSON logs inside Docker
+    networks: [edge, internal]          # edge: reachable by Nginx; internal: reaches services later
+    healthcheck:
+      # The JRE image has no curl/wget, so we use bash's built-in TCP client
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/readiness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
 
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
