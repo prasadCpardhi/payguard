@@ -77,3 +77,16 @@ IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'notification_
 -- db_owner so Flyway can run DDL. In real production use a separate migration login.
 ALTER ROLE db_owner ADD MEMBER [notification_svc];
 GO
+
+-- keycloak: identity provider. UTF-8 collation, as Keycloak recommends.
+IF DB_ID('payguard_keycloak') IS NULL CREATE DATABASE [payguard_keycloak] COLLATE Latin1_General_100_CI_AS_SC_UTF8;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = 'keycloak_svc')
+    CREATE LOGIN [keycloak_svc] WITH PASSWORD = '$(KEYCLOAK_DB_PASSWORD)', CHECK_POLICY = ON;
+GO
+USE [payguard_keycloak];
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'keycloak_svc')
+    CREATE USER [keycloak_svc] FOR LOGIN [keycloak_svc];
+-- db_owner so Keycloak can create its own tables on first start
+ALTER ROLE db_owner ADD MEMBER [keycloak_svc];
+GO
