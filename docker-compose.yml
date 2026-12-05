@@ -135,14 +135,15 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       KC_HEALTH_ENABLED: "true"
-      KC_HTTP_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"                         # HTTP inside Docker; Nginx does HTTPS
       KC_DB: mssql
       KC_DB_URL: jdbc:sqlserver://sqlserver:1433;databaseName=payguard_keycloak;encrypt=true;trustServerCertificate=true
       KC_DB_USERNAME: keycloak_svc
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
-      # NEW (step 5): one fixed issuer for every token (fixes the issuer mismatch)
-      KC_HOSTNAME: http://localhost:8180
-      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HOSTNAME: https://auth.payguard.test         # CHANGED: public address, the issuer in every token
+      KC_HOSTNAME_ADMIN: http://localhost:8180        # NEW: admin console only on the internal port
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"         # services may still call http://keycloak:8080
+      KC_PROXY_HEADERS: xforwarded                    # NEW: trust X-Forwarded-* from Nginx
     volumes:
       - ./infra/keycloak/realm:/opt/keycloak/data/import:ro
     networks: [internal]
